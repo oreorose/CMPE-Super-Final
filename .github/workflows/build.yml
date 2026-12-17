@@ -1,0 +1,38 @@
+
+name: CMPE PUPVMS - ZIP Download
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: Package Python Source Code
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Source Code
+        run: |
+          if (!(Test-Path "CMPE PUPVMS.py")) {
+            throw "CMPE PUPVMS.py was not found in the repository root."
+          }
+        shell: pwsh
+
+      - name: Create ZIP File
+        run: |
+          Compress-Archive -Path "CMPE PUPVMS.py" -DestinationPath "CMPE-PUPVMS.zip" -Force
+        shell: pwsh
+
+      - name: Upload ZIP File
+        uses: actions/upload-artifact@v4
+        with:
+          name: CMPE-PUPVMS
+          path: CMPE-PUPVMS.zip
+          retention-days: 30

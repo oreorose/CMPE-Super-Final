@@ -1,38 +1,40 @@
-
-name: CMPE PUPVMS - ZIP Download
+name: Build Project ZIP
 
 on:
   push:
-    branches:
-      - main
-      - master
-
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
-  package:
-    name: Package Python Source Code
+  build:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Source Code
-        shell: pwsh
-        run: |
-          if (!(Test-Path -LiteralPath "CMPE PUPVMS Super Final.py")) {
-            throw "CMPE PUPVMS Super Final.py was not found in the repository root."
-          }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: Create ZIP File
-        shell: pwsh
-        run: |
-          Compress-Archive -LiteralPath "CMPE PUPVMS Super Final.py" -DestinationPath "CMPE-PUPVMS.zip" -Force
+      - name: Install PyInstaller
+        run: pip install pyinstaller
 
-      - name: Upload ZIP File
+      - name: Build Executable
+        run: pyinstaller --onefile --windowed "CMPE PUPVMS Super Final.py"
+
+      - name: Move EXE and Clean Up
+        shell: cmd
+        run: |
+          move dist\*.exe .
+          rmdir /s /q build dist
+
+      - name: Upload Complete Project as ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: CMPE-PUPVMS
-          path: CMPE-PUPVMS.zip
-          retention-days: 30
+          name: PUP-Visitor-Management-Complete
+          path: |
+            *
+            !.git
+            !.github

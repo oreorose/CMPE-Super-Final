@@ -19,16 +19,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify Source Code
-        run: |
-          if (!(Test-Path "CMPE PUPVMS.py")) {
-            throw "CMPE PUPVMS.py was not found in the repository root."
-          }
         shell: pwsh
+        run: |
+          if (!(Test-Path -LiteralPath "CMPE PUPVMS Super Final.py")) {
+            throw "CMPE PUPVMS Super Final.py was not found in the repository root."
+          }
 
       - name: Create ZIP File
-        run: |
-          Compress-Archive -Path "CMPE PUPVMS.py" -DestinationPath "CMPE-PUPVMS.zip" -Force
         shell: pwsh
+        run: |
+          Compress-Archive -LiteralPath "CMPE PUPVMS Super Final.py" -DestinationPath "CMPE-PUPVMS.zip" -Force
 
       - name: Upload ZIP File
         uses: actions/upload-artifact@v4
